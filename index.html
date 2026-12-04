@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artisan Peintre — Galerie</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f5;
+    --text: #1a1a1a;
+    --card: #ffffff;
+    --muted: #6b6b6b;
+    --accent: #c0392b;
+    --border: #e5e0d8;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #121212;
+    --text: #f0f0f0;
+    --card: #1e1e1e;
+    --muted: #a0a0a0;
+    --accent: #e74c3c;
+    --border: #2a2a2a;
+    --shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.3s, color 0.3s;
+    min-height: 100vh;
+  }
+  [dir="rtl"] body { font-family: 'Inter', 'Segoe UI', sans-serif; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 2rem;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .controls { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+  .lang-switcher { display: flex; gap: 0.3rem; }
+  .lang-btn, #theme-toggle {
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.7rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .lang-btn:hover, #theme-toggle:hover {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .lang-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    font-size: 1.05rem;
+  }
+
+  /* Zone admin */
+  .admin-zone {
+    background: var(--card);
+    border: 2px dashed var(--accent);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  .admin-zone p { margin-bottom: 1rem; color: var(--muted); }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Galerie */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  .art-card {
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s;
+    position: relative;
+  }
+  .art-card:hover { transform: translateY(-4px); }
+  .art-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+  .art-card .info {
+    padding: 1rem;
+  }
+  .art-card .info h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+  .art-card .info small { color: var(--muted); font-size: 0.8rem; }
+  .delete-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    border: none;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: none;
+  }
+  .art-card:hover .delete-btn { display: block; }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 3rem;
+    grid-column: 1/-1;
+  }
+
+  /* Commentaires */
+  .comments-section {
+    background: var(--card);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-top: 2rem;
+  }
+  .comments-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+  }
+  #comment-form { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 2rem; }
+  #comment-form input, #comment-form textarea {
+    padding: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+  #comment-form textarea { min-height: 90px; resize: vertical; }
+  #comment-form button { align-self: flex-start; }
+
+  #comments-list { display: flex; flex-direction: column; gap: 1rem; }
+  .comment {
+    background: var(--bg);
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+  }
+  [dir="rtl"] .comment { border-left: none; border-right: 4px solid var(--accent); }
+  .comment .head { display: flex; justify-content: space-between; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.3rem; }
+  .comment strong { color: var(--accent); }
+  .comment .date { font-size: 0.75rem; color: var(--muted); }
+  .comment p { line-height: 1.5; }
+  .no-comments { color: var(--muted); text-align: center; padding: 1rem; }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 1rem; }
+    main { padding: 1rem; }
+    h1 { font-size: 1.8rem; }
+    .lang-btn { padding: 0.3rem 0.5rem; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎨 Atelier Peinture</div>
+  <div class="controls">
+    <div class="lang-switcher">
+      <button class="lang-btn active" data-lang="fr">FR</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="es">ES</button>
+      <button class="lang-btn" data-lang="it">IT</button>
+      <button class="lang-btn" data-lang="ar">AR</button>
+    </div>
+    <button id="theme-toggle" title="Dark mode">🌙</button>
+  </div>
+</header>
+
+<main>
+  <h1 data-i18n="title">Mes Œuvres</h1>
+  <p class="subtitle" data-i18n="subtitle">Découvrez mes créations artistiques</p>
+
+  <div class="admin-zone">
+    <p data-i18n="adminHint">Zone administrateur — importez des photos depuis votre appareil</p>
+    <input type="file" id="file-input" accept="image/*" multiple hidden>
+    <button class="btn-primary" onclick="document.getElementById('file-input').click()" data-i18n="importBtn">
+      📁 Importer des photos
+    </button>
+    <br>
+    <button class="btn-secondary" onclick="clearGallery()" data-i18n="clearBtn">🗑️ Tout effacer</button>
+  </div>
+
+  <div id="gallery" class="gallery-grid"></div>
+
+  <section class="comments-section">
+    <h2 data-i18n="commentsTitle">Vos avis</h2>
+    <form id="comment-form">
+      <input type="text" id="comment-name" required data-i18n-placeholder="namePlaceholder" placeholder="Votre nom">
+      <textarea id="comment-text" required data-i18n-placeholder="commentPlaceholder" placeholder="Partagez votre avis..."></textarea>
+      <button type="submit" class="btn-primary" data-i18n="submitBtn">Publier</button>
+    </form>
+    <div id="comments-list"></div>
+  </section>
+</main>
+
+<footer>
+  © 2025 Atelier Peinture — <span data-i18n="footer">Fait avec passion</span>
+</footer>
+
+<script>
+/* ============ TRADUCTIONS ============ */
+const translations = {
+  fr: {
+    title: "Mes Œuvres",
+    subtitle: "Découvrez mes créations artistiques",
+    adminHint: "Zone administrateur — importez des photos depuis votre appareil",
+    importBtn: "📁 Importer des photos",
+    clearBtn: "🗑️ Tout effacer",
+    commentsTitle: "Vos avis",
+    namePlaceholder: "Votre nom",
+    commentPlaceholder: "Partagez votre avis...",
+    submitBtn: "Publier",
+    footer: "Fait avec passion",
+    empty: "Aucune œuvre pour le moment. Importez vos premières photos !",
+    noComments: "Aucun commentaire pour le moment."
+  },
+  en: {
+    title: "My Works",
+    subtitle: "Discover my artistic creations",
+    adminHint: "Admin area — import photos from your device",
+    importBtn: "📁 Import photos",
+    clearBtn: "🗑️ Clear all",
+    commentsTitle: "Your Reviews",
+    namePlaceholder: "Your name",
+    commentPlaceholder: "Share your opinion...",
+    submitBtn: "Publish",
+    footer: "Made with passion",
+    empty: "No artworks yet. Import your first photos!",
+    noComments: "No comments yet."
+  },
+  es: {
+    title: "Mis Obras",
+    subtitle: "Descubre mis creaciones artísticas",
+    adminHint: "Área de administrador — importa fotos desde tu dispositivo",
+    importBtn: "📁 Importar fotos",
+    clearBtn: "🗑️ Borrar todo",
+    commentsTitle: "Tus opiniones",
+    namePlaceholder: "Tu nombre",
+    commentPlaceholder: "Comparte tu opinión...",
+    submitBtn: "Publicar",
+    footer: "Hecho con pasión",
+    empty: "Aún no hay obras. ¡Importa tus primeras fotos!",
+    noComments: "Aún no hay comentarios."
+  },
+  it: {
+    title: "Le Mie Opere",
+    subtitle: "Scopri le mie creazioni artistiche",
+    adminHint: "Area amministratore — importa foto dal tuo dispositivo",
+    importBtn: "📁 Importa foto",
+    clearBtn: "🗑️ Cancella tutto",
+    commentsTitle: "Le tue recensioni",
+    namePlaceholder: "Il tuo nome",
+    commentPlaceholder: "Condividi la tua opinione...",
+    submitBtn: "Pubblica",
+    footer: "Fatto con passione",
+    empty: "Nessuna opera ancora. Importa le tue prime foto!",
+    noComments: "Nessun commento ancora."
+  },
+  ar: {
+    title: "أعمالي",
+    subtitle: "اكتشف إبداعاتي الفنية",
+    adminHint: "منطقة المسؤول — استيراد الصور من جهازك",
+    importBtn: "📁 استيراد الصور",
+    clearBtn: "🗑️ حذف الكل",
+    commentsTitle: "آرائكم",
+    namePlaceholder: "اسمك",
+    commentPlaceholder: "شارك رأيك...",
+    submitBtn: "نشر",
+    footer: "صنع بشغف",
+    empty: "لا توجد أعمال بعد. استورد صورك الأولى!",
+    noComments: "لا توجد تعليقات بعد."
+  }
+};
+
+/* ============ LANGUE ============ */
+let currentLang = localStorage.getItem('lang') || 'fr';
+
+function setLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (translations[lang][key]) el.textContent = translations[lang][key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    if (translations[lang][key]) el.placeholder = translations[lang][key];
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+
+  renderGallery();
+  renderComments();
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+});
+
+/* ============ DARK MODE ============ */
+const themeBtn = document.getElementById('theme-toggle');
+const savedTheme = localStorage.getItem('theme') || 'light';
+document.documentElement.dataset.theme = savedTheme;
+themeBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('theme', next);
+  themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+});
+
+/* ============ GALERIE (localStorage) ============ */
+function getGallery() {
+  return JSON.parse(localStorage.getItem('gallery') || '[]');
+}
+function saveGallery(g) {
+  try {
+    localStorage.setItem('gallery', JSON.stringify(g));
+  } catch (e) {
+    alert('Espace insuffisant ! Effacez quelques photos.');
+  }
+}
+
+document.getElementById('file-input').addEventListener('change', async (e) => {
+  const files = e.target.files;
+  const gallery = getGallery();
+
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) continue;
+    const dataUrl = await fileToDataUrl(file);
+    gallery.push({
+      id: Date.now() + Math.random(),
+      name: file.name,
+      src: dataUrl,
+      date: Date.now()
+    });
+  }
+  saveGallery(gallery);
+  renderGallery();
+  e.target.value = '';
+});
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderGallery() {
+  const container = document.getElementById('gallery');
+  const gallery = getGallery();
+  container.innerHTML = '';
+
+  if (gallery.length === 0) {
+    container.innerHTML = `<div class="empty">${translations[currentLang].empty}</div>`;
+    return;
+  }
+
+  gallery.reverse().forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'art-card';
+    card.innerHTML = `
+      <img src="${item.src}" alt="${item.name}">
+      <button class="delete-btn" title="Delete" onclick="deleteItem(${item.id})">✕</button>
+      <div class="info">
+        <h3>${item.name}</h3>
+        <small>${new Date(item.date).toLocaleDateString(currentLang)}</small>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function deleteItem(id) {
+  const gallery = getGallery().filter(i => i.id !== id);
+  saveGallery(gallery);
+  renderGallery();
+}
+
+function clearGallery() {
+  if (confirm('Supprimer toutes les photos ?')) {
+    localStorage.removeItem('gallery');
+    renderGallery();
+  }
+}
+
+/* ============ COMMENTAIRES (localStorage) ============ */
+function getComments() {
+  return JSON.parse(localStorage.getItem('comments') || '[]');
+}
+function saveComments(c) {
+  localStorage.setItem('comments', JSON.stringify(c));
+}
+
+document.getElementById('comment-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('comment-name').value.trim();
+  const text = document.getElementById('comment-text').value.trim();
+  if (!name || !text) return;
+
+  const comments = getComments();
+  comments.push({ name, text, date: Date.now(), lang: currentLang });
+  saveComments(comments);
+
+  document.getElementById('comment-form').reset();
+  renderComments();
+});
+
+function renderComments() {
+  const container = document.getElementById('comments-list');
+  const comments = getComments();
+  container.innerHTML = '';
+
+  if (comments.length === 0) {
+    container.innerHTML = `<p class="no-comments">${translations[currentLang].noComments}</p>`;
+    return;
+  }
+
+  comments.slice().reverse().forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'comment';
+    div.innerHTML = `
+      <div class="head">
+        <strong>${escapeHtml(c.name)}</strong>
+        <span class="date">${new Date(c.date).toLocaleString(currentLang)}</span>
+      </div>
+      <p>${escapeHtml(c.text)}</p>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+
+/* ============ INIT ============ */
+setLanguage(currentLang);
+renderGallery();
+renderComments();
+</script>
+
+</body>
+</html>
